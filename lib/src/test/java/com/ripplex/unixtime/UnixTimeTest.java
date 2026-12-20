@@ -1,11 +1,14 @@
 package com.ripplex.unixtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @DisplayName("UnixTime のテスト")
 class UnixTimeTest {
@@ -88,4 +91,43 @@ class UnixTimeTest {
             assertEquals(expected, UnixTime.isLeapYear(year));
         }
     }
+
+    @Nested
+    @DisplayName("lengthOfYear：年の日数")
+    class LengthOfYear {
+        @ParameterizedTest(name = "{0} 年 → {1} 日（{2}）")
+        @CsvSource({
+                // 年, 期待値, このケースを選んだ理由
+                "2000, 366, うるう年（isLeapYear が true の年）",
+                "1999, 365, 平年（isLeapYear が false の年）",
+        })
+        void convertsYearToLengthOfYear(int year, int expected, String reason) {
+            assertEquals(expected, UnixTime.lengthOfYear(year));
+        }
+    }
+
+    @Nested
+    @DisplayName("lengthOfMonth：月の日数")
+    class LengthOfMonth {
+        @ParameterizedTest(name = "{0} 年 {1} 月 → {2} 日（{3}）")
+        @CsvSource({
+                // 年, 月, 期待値, このケースを選んだ理由
+                "2001, 1,  31, 31日の月（最初の月）",
+                "2000, 2,  29, うるう年の2月（400で割り切れる）",
+                "1900, 2,  28, 4の倍数でも平年の年の2月（100で割り切れる）",
+                "2001, 2,  28, 通常の平年の2月",
+                "2001, 4,  30, 30日の月",
+                "2001, 12, 31, 31日の月（最後の月）",
+        })
+        void convertsYearAndMonthToLengthOfMonth(int year, int month, int expected, String reason) {
+            assertEquals(expected, UnixTime.lengthOfMonth(year, month));
+        }
+
+        @ParameterizedTest(name = "{0} 月は存在しないので例外になる")
+        @ValueSource(ints = { 0, 13 })
+        void throwsForInvalidMonth(int month) {
+            assertThrows(IllegalArgumentException.class, () -> UnixTime.lengthOfMonth(2001, month));
+        }
+    }
+
 }

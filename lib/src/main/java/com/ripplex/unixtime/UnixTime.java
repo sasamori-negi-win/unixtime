@@ -47,8 +47,23 @@ public class UnixTime {
         return Math.floorDiv(utime, SECONDS_PER_DAY);
     }
 
-    // 年数を引数として受け取り、うるう年かどうかを判定するメソッド
+    // 年を引数として受け取り、うるう年かどうかを判定するメソッド
     static boolean isLeapYear(int year) {
         return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    }
+
+    // 年を引数として受け取り、その年の日数を返すメソッド
+    static int lengthOfYear(int year) {
+        return isLeapYear(year) ? 366 : 365;
+    }
+
+    // 年月を引数として受け取り、その年月の日数を返すメソッド
+    static int lengthOfMonth(int year, int month) {
+        return switch (month) {
+            case 1, 3, 5, 7, 8, 10, 12 -> 31;
+            case 4, 6, 9, 11 -> 30;
+            case 2 -> isLeapYear(year) ? 29 : 28;
+            default -> throw new IllegalArgumentException("Invalid month: " + month);
+        };
     }
 }

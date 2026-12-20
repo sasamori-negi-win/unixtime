@@ -89,4 +89,23 @@ public class UnixTime {
 
         return new YearDay(year, (int) remaining);
     }
+
+    // 月と日（どちらも 1 から数える）をまとめて持つ入れ物
+    record MonthDay(int month, int day) {}
+
+    // 年と、その年の何日目か（0 から数える）を受け取り、月と日を返すメソッド
+    // 1 月から 1 か月ずつ「めくって」月を決める。最後に残った日数に 1 を足したものが日
+    static MonthDay toMonthDay(int year, int dayOfYear) {
+        int month = 1;
+        int remaining = dayOfYear;
+
+        // 残りがその月の日数以上のあいだ、その月の日数を引いて 1 か月進める
+        while (remaining >= lengthOfMonth(year, month)) {
+            remaining -= lengthOfMonth(year, month);
+            month++;
+        }
+
+        // 日は 1 から数えるので、0 から数えた残りに 1 を足す
+        return new MonthDay(month, remaining + 1);
+    }
 }

@@ -151,4 +151,26 @@ class UnixTimeTest {
             assertEquals(new UnixTime.YearDay(year, dayOfYear), UnixTime.toYearDay(epochDay));
         }
     }
+
+    @Nested
+    @DisplayName("toMonthDay：年と、その年の何日目かを月と日に変える")
+    class ToMonthDay {
+        @ParameterizedTest(name = "{0} 年の {1} 日目 → {2} 月 {3} 日（{4}）")
+        @CsvSource({
+                // 年, その年の何日目か（0 から）, 月, 日, このケースを選んだ理由
+                "1970, 0,   1,  1,  年の最初の日",
+                "1970, 30,  1,  31, 1 月の最後の日",
+                "1970, 31,  2,  1,  2 月の最初の日（月が変わる境目）",
+                "2000, 59,  2,  29, うるう年のうるう日",
+                "2000, 60,  3,  1,  うるう年のうるう日の翌日",
+                "2001, 59,  3,  1,  平年の同じ 59 日目は 3 月 1 日",
+                "1969, 364, 12, 31, 平年の最後の日",
+                "2000, 365, 12, 31, うるう年の最後の日（366 日目）",
+                "2038, 18,  1,  19, int の最大値の日",
+                "1901, 346, 12, 13, int の最小値の日",
+        })
+        void convertsDayOfYearToMonthDay(int year, int dayOfYear, int month, int day, String reason) {
+            assertEquals(new UnixTime.MonthDay(month, day), UnixTime.toMonthDay(year, dayOfYear));
+        }
+    }
 }

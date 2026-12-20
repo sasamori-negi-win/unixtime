@@ -66,4 +66,27 @@ public class UnixTime {
             default -> throw new IllegalArgumentException("Invalid month: " + month);
         };
     }
+
+    // 年と、その年の何日目か（0 から数える）をまとめて持つ入れ物
+    record YearDay(int year, int dayOfYear) {
+    }
+
+    static YearDay toYearDay(long epochDay) {
+        int year = 1970;
+        long remaining = epochDay;
+
+        // 1970 年より前：残りが 0 以上になるまで、1 年戻ってその年の日数を足す
+        while (remaining < 0) {
+            year--;
+            remaining += lengthOfYear(year);
+        }
+
+        // 1970 年以降：残りがその年の日数以上のあいだ、その年の日数を引いて 1 年進める
+        while (remaining >= lengthOfYear(year)) {
+            remaining -= lengthOfYear(year);
+            year++;
+        }
+
+        return new YearDay(year, (int) remaining);
+    }
 }

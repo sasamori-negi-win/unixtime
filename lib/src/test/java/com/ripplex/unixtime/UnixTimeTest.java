@@ -130,4 +130,25 @@ class UnixTimeTest {
         }
     }
 
+    @Nested
+    @DisplayName("toYearDay：経過日数を年と、その年の何日目かに変える")
+    class ToYearDay {
+        @ParameterizedTest(name = "{0} 日目 → {1} 年の {2} 日目（{3}）")
+        @CsvSource({
+                // 経過日数, 年, その年の何日目か（0 から）, このケースを選んだ理由
+                "0,      1970, 0,   1970-01-01 基点",
+                "364,    1970, 364, 1970-12-31 最初の年の最後の日",
+                "365,    1971, 0,   1971-01-01 次の年の最初の日",
+                "10592,  1999, 0,   1999-01-01 課題の例。うるう年を7回またぐ",
+                "11016,  2000, 59,  2000-02-29 範囲内で唯一の100の倍数の年のうるう日",
+                "-1,     1969, 364, 1969-12-31 基点の前日（逆向きにめくる）",
+                "-365,   1969, 0,   1969-01-01 基点の前の年の最初の日",
+                "-366,   1968, 365, 1968-12-31 うるう年の最後の日（366日目）",
+                "24855,  2038, 18,  2038-01-19 int の最大値の日",
+                "-24856, 1901, 346, 1901-12-13 int の最小値の日",
+        })
+        void convertsEpochDayToYearDay(long epochDay, int year, int dayOfYear, String reason) {
+            assertEquals(new UnixTime.YearDay(year, dayOfYear), UnixTime.toYearDay(epochDay));
+        }
+    }
 }

@@ -1,6 +1,7 @@
 package com.ripplex.unixtime;
 
 public class UnixTime {
+    private static final int SECONDS_PER_DAY = 86400;
     private int utime;
 
     // UNIX 時間「0」を保持するインスタンスを生成するコンストラクタ
@@ -41,4 +42,13 @@ public class UnixTime {
         return 0;
     }
 
+    // UNIX 時刻を引数として受け取り、西暦 1970 年 1 月 1 日からの経過日数を返すメソッド
+    static long toEpochDay(int utime) {
+        return Math.floorDiv(utime, SECONDS_PER_DAY);
+    }
+
+    // 年数を引数として受け取り、うるう年かどうかを判定するメソッド
+    static boolean isLeapYear(int year) {
+        return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    }
 }

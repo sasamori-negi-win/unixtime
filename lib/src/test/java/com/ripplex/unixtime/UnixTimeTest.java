@@ -1,5 +1,6 @@
 package com.ripplex.unixtime;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -171,6 +172,53 @@ class UnixTimeTest {
         })
         void convertsDayOfYearToMonthDay(int year, int dayOfYear, int month, int day, String reason) {
             assertEquals(new UnixTime.MonthDay(month, day), UnixTime.toMonthDay(year, dayOfYear));
+        }
+    }
+
+    @Nested
+    @DisplayName("getYear / getMonth / getDay：UNIX 時間から西暦の年月日を得る")
+    class GetDate {
+        @ParameterizedTest(name = "{0} 秒 → {1}-{2}-{3}（{4}）")
+        @CsvSource({
+                // UNIX時間, 年, 月, 日, このケースを選んだ理由
+                "0,           1970, 1,  1,  基点",
+                "86399,       1970, 1,  1,  基点の日の最後の1秒",
+                "86400,       1970, 1,  2,  課題の例：1970-01-02",
+                "915148800,   1999, 1,  1,  課題の例：1999-01-01",
+                "951782400,   2000, 2,  29, うるう日",
+                "951868800,   2000, 3,  1,  うるう日の翌日",
+                "-1,          1969, 12, 31, 基点の1秒前（1970 年より前）",
+                "2147483647,  2038, 1,  19, int の最大値",
+                "-2147483648, 1901, 12, 13, int の最小値",
+        })
+        void returnsDateInUtc(int utime, int year, int month, int day, String reason) {
+            UnixTime t = new UnixTime(utime);
+            assertAll(
+                    () -> assertEquals(year, t.getYear(), "年"),
+                    () -> assertEquals(month, t.getMonth(), "月"),
+                    () -> assertEquals(day, t.getDay(), "日"));
+        }
+
+        @Test
+        @DisplayName("引数なしで生成すると 1970-01-01 になる")
+        void defaultConstructorIsEpoch() {
+            UnixTime t = new UnixTime();
+            assertAll(
+                    () -> assertEquals(1970, t.getYear(), "年"),
+                    () -> assertEquals(1, t.getMonth(), "月"),
+                    () -> assertEquals(1, t.getDay(), "日"));
+        }
+
+        @Test
+        @DisplayName("setUnixTime で値を変えると、年月日も新しい値に変わる")
+        void setUnixTimeUpdatesDate() {
+            UnixTime t = new UnixTime(0);
+            t.setUnixTime(915148800);
+            assertAll(
+                    () -> assertEquals(915148800, t.getUnixTime(), "UNIX時間"),
+                    () -> assertEquals(1999, t.getYear(), "年"),
+                    () -> assertEquals(1, t.getMonth(), "月"),
+                    () -> assertEquals(1, t.getDay(), "日"));
         }
     }
 }

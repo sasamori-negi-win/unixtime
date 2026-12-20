@@ -4,14 +4,19 @@ public class UnixTime {
     private static final int SECONDS_PER_DAY = 86400;
     private int utime;
 
+    // 年月日は、UNIX 時間をセットしたときに計算して覚えておく（取得のたびに計算し直さないため）
+    private int year;
+    private int month;
+    private int day;
+
     // UNIX 時間「0」を保持するインスタンスを生成するコンストラクタ
     public UnixTime() {
-        this.utime = 0;
+        this(0);
     }
 
     // UNIX 時刻を符号あり 32 ビット整数の引数として受け取るコンストラクタ
     public UnixTime(int utime) {
-        this.utime = utime;
+        apply(utime);
     }
 
     // 保持している UNIX 時間を得るメソッド
@@ -21,25 +26,37 @@ public class UnixTime {
 
     // 時刻を UNIX 時刻(符号あり 32 ビット整数)でセットします。
     public void setUnixTime(int utime) {
+        apply(utime);
+    }
+
+    // UNIX 時間を保持し、そこから年月日を計算してフィールドに覚えておく
+    // コンストラクタと setUnixTime の両方から呼ぶ（UNIX 時間と年月日が食い違わないようにするため）
+    private void apply(int utime) {
+        YearDay yearDay = toYearDay(toEpochDay(utime));
+        MonthDay monthDay = toMonthDay(yearDay.year(), yearDay.dayOfYear());
+
         this.utime = utime;
+        this.year = yearDay.year();
+        this.month = monthDay.month();
+        this.day = monthDay.day();
     }
 
     // 保持している UNIX 時刻から、西暦の「年」を得るメソッド
     // 西暦 2000 年であれば 2000 を返します
     public int getYear() {
-        return 0;
+        return year;
     }
 
     // 保持している UNIX 時刻から、西暦の「月」を得るメソッド
     // 一月であれば 1、二月であれば 2 を返します
     public int getMonth() {
-        return 0;
+        return month;
     }
 
     // 保持している UNIX 時刻から、西暦の「日」を得るメソッド
     // 一日であれば 1、二日であれば 2 を返します
     public int getDay() {
-        return 0;
+        return day;
     }
 
     // UNIX 時刻を引数として受け取り、西暦 1970 年 1 月 1 日からの経過日数を返すメソッド

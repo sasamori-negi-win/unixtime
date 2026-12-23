@@ -61,7 +61,10 @@ public class UnixTime {
 
     // UNIX 時刻を引数として受け取り、西暦 1970 年 1 月 1 日からの経過日数を返すメソッド
     static long toEpochDay(int utime) {
-        return Math.floorDiv(utime, SECONDS_PER_DAY);
+        long quotient = utime / SECONDS_PER_DAY;
+        int remainder = utime % SECONDS_PER_DAY;
+
+        return remainder < 0 ? quotient - 1 : quotient;
     }
 
     // 年を引数として受け取り、うるう年かどうかを判定するメソッド
